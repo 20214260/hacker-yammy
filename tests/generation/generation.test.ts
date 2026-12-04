@@ -148,7 +148,7 @@ describe('responses', () => {
     expect(!r.body.ok && r.body.error.code).toBe('INVALID_OUTPUT')
   })
   it('키가 없으면 import는 되고 호출 시 503 NO_CONFIG', async () => {
-    vi.stubEnv('OPENAI_API_KEY', '')
+    vi.stubEnv('GEMINI_API_KEY', '')
     vi.stubEnv('MIRROR_MODEL', '')
     const r = await runResponses({ questionSet: set(), directions: [...DIRECTIONS] }, callModel, 1000)
     expect(r.status).toBe(503)
