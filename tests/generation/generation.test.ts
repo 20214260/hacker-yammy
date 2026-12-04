@@ -155,3 +155,45 @@ describe('responses', () => {
     expect(!r.body.ok && r.body.error.code).toBe('NO_CONFIG')
   })
 })
+
+describe('generate · 원문 구간과 기준 근거', () => {
+  const TEAM = '4인 개발팀이고 주 2회 대면 회의를 해. 통합 오류가 주 1회 정도 나. 회의 한 번을 온라인으로 바꾸면 좋겠지?'
+  const run = (extra: object) => runGenerate({ original: TEAM }, async () => ({ text: JSON.stringify({
+    proposition: '회의 한 번을 온라인으로 바꾼다', biasExpressions: ['좋겠지?'], ...extra,
+  }), model: 'm' }), 1000)
+
+  it('원문 구간과 근거 번호를 그대로 받는다', async () => {
+    const r = await run({
+      facts: ['4인 개발팀이다', '주 2회 대면 회의를 한다'], factSpans: ['4인 개발팀', '주 2회 대면 회의'],
+      criteria: ['소통'], criteriaSources: [[0, 1]], propositionSpan: '회의 한 번을 온라인으로 바꾸면',
+    })
+    if (!r.body.ok) throw new Error('expected ok')
+    expect(r.body.data.factSpans).toEqual(['4인 개발팀', '주 2회 대면 회의'])
+    expect(r.body.data.propositionSpan).toBe('회의 한 번을 온라인으로 바꾸면')
+    expect(r.body.data.criteriaSources).toEqual([[0, 1]])
+  })
+  it('빈 사실과 중복을 지워도 구간과 근거 번호가 어긋나지 않는다', async () => {
+    const r = await run({
+      facts: ['  ', '4인 개발팀이다', '4인 개발팀이다', '통합 오류가 주 1회 난다'],
+      factSpans: [null, '4인 개발팀', '4인 개발팀', '통합 오류가 주 1회'],
+      criteria: ['오류', '소통'], criteriaSources: [[3, 0], [2, 1]],
+    })
+    if (!r.body.ok) throw new Error('expected ok')
+    expect(r.body.data.facts).toEqual(['4인 개발팀이다', '통합 오류가 주 1회 난다'])
+    expect(r.body.data.factSpans).toEqual(['4인 개발팀', '통합 오류가 주 1회'])
+    expect(r.body.data.criteriaSources).toEqual([[1], [0]])
+  })
+  it('원문에 없는 구간은 null, 형식이 틀린 보조 필드는 비워도 전체는 성공한다', async () => {
+    const r = await run({ facts: ['4인 개발팀이다'], factSpans: ['다섯 명 팀'], criteria: ['소통'], criteriaSources: 'x', propositionSpan: 3 })
+    if (!r.body.ok) throw new Error('expected ok')
+    expect(r.body.data.factSpans).toEqual([null])
+    expect(r.body.data.criteriaSources).toEqual([[]])
+    expect(r.body.data.propositionSpan).toBeNull()
+  })
+  it('보조 필드가 없어도 질문 템플릿은 그대로다', async () => {
+    const r = await run({ facts: ['4인 개발팀이다'], criteria: ['소통'] })
+    if (!r.body.ok) throw new Error('expected ok')
+    expect(matchesTemplate(r.body.data)).toBe(true)
+    expect(r.body.data.factSpans).toEqual([null])
+  })
+})

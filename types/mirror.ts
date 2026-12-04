@@ -13,6 +13,12 @@ export interface QuestionSet {
   biasExpressions: string[]
   stance: ByDirection<string>
   questions: ByDirection<string>
+  /** facts[i]가 나온 원문의 연속 부분 문자열. 찾지 못하면 null. 조건 확인 애니메이션에 쓴다. */
+  factSpans?: Array<string | null>
+  /** proposition이 나온 원문의 연속 부분 문자열. 없으면 null. */
+  propositionSpan?: string | null
+  /** criteria[i]의 근거가 된 facts 번호(0부터). 일반 기준이면 빈 배열. */
+  criteriaSources?: number[][]
 }
 export interface AIResponse {
   direction: Direction

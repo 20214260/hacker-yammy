@@ -38,6 +38,9 @@ export interface Extraction {
   facts: string[]
   criteria: string[]
   biasExpressions: string[]
+  factSpans?: Array<string | null>
+  propositionSpan?: string | null
+  criteriaSources?: number[][]
 }
 
 export function buildQuestionSet(original: string, extraction: Extraction): QuestionSet {
@@ -55,6 +58,9 @@ export function buildQuestionSet(original: string, extraction: Extraction): Ques
     biasExpressions: extraction.biasExpressions,
     stance: { ...STANCE },
     questions,
+    ...(extraction.factSpans ? { factSpans: extraction.factSpans } : {}),
+    ...(extraction.propositionSpan !== undefined ? { propositionSpan: extraction.propositionSpan } : {}),
+    ...(extraction.criteriaSources ? { criteriaSources: extraction.criteriaSources } : {}),
   }
 }
 

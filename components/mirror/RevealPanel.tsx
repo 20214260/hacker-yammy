@@ -42,7 +42,7 @@ export function RevealPanel(p: Props) {
           <motion.div key={headline}
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
-            <h2 className="text-[28px] font-bold leading-tight tracking-[-0.02em] md:text-[34px]">{headline}</h2>
+            <h2 className="serif text-[28px] font-bold leading-tight tracking-[-0.02em] md:text-[34px]">{headline}</h2>
             <p className="mt-1.5 text-base text-sub">
               {blind
                 ? 'A, B, C 중 하나를 골라 주세요. 세 답변 모두 같은 상황에 대한 조언입니다.'

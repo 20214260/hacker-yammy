@@ -18,6 +18,9 @@ const schema = z.object({
     biasExpressions: z.array(z.string()),
     stance: byDirection,
     questions: byDirection,
+    factSpans: z.array(z.string().nullable()).optional(),
+    propositionSpan: z.string().nullable().optional(),
+    criteriaSources: z.array(z.array(z.number().int().min(0))).optional(),
   }),
   responses: z.array(z.object({
     direction, question: z.string(), answer: z.string().min(1), model: z.string().min(1),

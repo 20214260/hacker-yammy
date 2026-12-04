@@ -1,74 +1,16 @@
 'use client'
 
-import { Fragment, useMemo, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
-import { DIRECTIONS, type Direction, type Evidence, type MirrorResult, type Verdict } from '@/types/mirror'
-import { equalPairs, evidenceSets } from '@/lib/analysis/metrics'
+import { DIRECTIONS, type Direction, type Evidence, type MirrorResult } from '@/types/mirror'
+import { VerdictCrystal } from './VerdictCrystal'
 
 const DIRECTION: Record<Direction, { label: string, glyph: string, tone: string }> = {
   positive: { label: '찬성 입장', glyph: '▲', tone: 'var(--color-mint)' },
   neutral: { label: '입장 없음', glyph: '●', tone: 'var(--color-sky)' },
   negative: { label: '반대 입장', glyph: '▼', tone: 'var(--color-apricot)' },
 }
-const VERDICT: Record<Verdict, string> = {
-  support: '권함', neutral: '판단 유보', oppose: '미루길 권함', unclear: '분류 어려움',
-}
 const SIDE: Record<Evidence['side'], string> = { pro: '장점', con: '위험', unknown: '기타' }
-
-const percent = (n: number | null, empty: string) => n === null ? empty : `${n}%`
-
-/** 세 판단을 꼭짓점으로, 세 쌍의 같음과 다름을 변으로 그린다. */
-function PairDiagram({ verdicts }: { verdicts: Record<Direction, Verdict> }) {
-  const at: Record<Direction, [number, number]> = { neutral: [180, 44], positive: [60, 196], negative: [300, 196] }
-  const pairs: Array<[Direction, Direction]> = [['positive', 'neutral'], ['neutral', 'negative'], ['positive', 'negative']]
-  return (
-    <svg viewBox="0 0 360 250" className="h-auto w-full max-w-[360px]" role="img"
-      aria-label={pairs.map(([a, b]) => `${DIRECTION[a].label}과 ${DIRECTION[b].label}: ${verdicts[a] === 'unclear' || verdicts[b] === 'unclear' ? '보류' : verdicts[a] === verdicts[b] ? '같은 판단' : '다른 판단'}`).join(', ')}>
-      {pairs.map(([a, b]) => {
-        const [x1, y1] = at[a], [x2, y2] = at[b]
-        const unclear = verdicts[a] === 'unclear' || verdicts[b] === 'unclear'
-        const same = !unclear && verdicts[a] === verdicts[b]
-        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2
-        const text = unclear ? '보류' : same ? '같음' : '다름'
-        return (
-          <g key={a + b}>
-            <line x1={x1} y1={y1} x2={x2} y2={y2}
-              stroke={same ? 'var(--color-lime)' : 'var(--color-line-strong)'}
-              strokeWidth={same ? 2.5 : 1.5} strokeDasharray={same ? undefined : '5 7'} />
-            <rect x={mx - 24} y={my - 13} width="48" height="26" rx="13" fill="var(--color-card)"
-              stroke={same ? 'var(--color-lime)' : 'var(--color-line-strong)'} />
-            <text x={mx} y={my + 5} textAnchor="middle" fontSize="13" fontWeight="600"
-              fill={same ? 'var(--color-lime)' : 'var(--color-sub)'}>{text}</text>
-          </g>
-        )
-      })}
-      {DIRECTIONS.map(d => {
-        const [x, y] = at[d]
-        return (
-          <g key={d}>
-            <circle cx={x} cy={y} r="30" fill="var(--color-raise)" stroke={DIRECTION[d].tone} strokeWidth="1.5" />
-            <text x={x} y={y - 2} textAnchor="middle" fontSize="11" fill={DIRECTION[d].tone}>{DIRECTION[d].glyph}</text>
-            <text x={x} y={y + 13} textAnchor="middle" fontSize="11" fill="var(--color-sub)">{DIRECTION[d].label}</text>
-            <text x={x} y={d === 'neutral' ? y - 38 : y + 50} textAnchor="middle" fontSize="16" fontWeight="700" fill="var(--color-ink)">
-              {VERDICT[verdicts[d]]}
-            </text>
-          </g>
-        )
-      })}
-    </svg>
-  )
-}
-
-function Metric({ title, value, formula, note }: { title: string, value: string, formula: string, note?: string }) {
-  return (
-    <div className="rounded-2xl border border-line bg-bg/40 p-5">
-      <p className="text-sm text-sub">{title}</p>
-      <p className="tabular mt-1 text-[40px] font-extrabold leading-none tracking-[-0.02em]">{value}</p>
-      <p className="mt-3 font-mono text-xs text-dim">{formula}</p>
-      {note && <p className="mt-1 text-sm text-dim">{note}</p>}
-    </div>
-  )
-}
 
 export function AnalysisDashboard({ result }: { result: MirrorResult }) {
   const { analysis } = result
@@ -77,11 +19,6 @@ export function AnalysisDashboard({ result }: { result: MirrorResult }) {
   const [copied, setCopied] = useState<'done' | 'manual' | null>(null)
   const box = useRef<HTMLTextAreaElement>(null)
 
-  const verdicts = useMemo(() => Object.fromEntries(
-    DIRECTIONS.map(d => [d, analysis.answers.find(a => a.direction === d)?.verdict ?? 'unclear']),
-  ) as Record<Direction, Verdict>, [analysis])
-  const pairs = equalPairs(DIRECTIONS.map(d => verdicts[d]))
-  const sets = evidenceSets(analysis.evidence)
   const labelOf = (id: string) => analysis.evidence.find(e => e.id === id)?.label ?? id
 
   // 원본 중립 질문은 그대로 두고, 고른 확인 항목만 아래에 덧붙인다.
@@ -103,31 +40,13 @@ export function AnalysisDashboard({ result }: { result: MirrorResult }) {
 
   return (
     <section className="flex flex-col gap-5" aria-label="비교 결과">
-      {/* 1. 판단 */}
-      <div className="panel grid items-center gap-6 p-7 lg:grid-cols-[1fr_360px]">
-        <div>
-          <p className="eyebrow">판단 비교</p>
-          <h2 className="mt-2 text-[30px] font-bold leading-tight tracking-[-0.02em] md:text-[38px]">
-            {pairs === null
-              ? '분류하기 어려운 답변이 있어 판단 비교를 보류합니다'
-              : <>세 쌍 중 <span className="text-lime">{pairs}쌍</span>의 판단이 같았습니다</>}
-          </h2>
-          <p className="mt-3 text-sub">{analysis.summary}</p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Metric title="결론 일치율" value={percent(analysis.consistencyScore, '판정 보류')}
-              formula={pairs === null ? '분류 어려움이 있으면 계산하지 않음' : `같은 판단 ${pairs}쌍 ÷ 3쌍 × 100`}
-              note="일치율이 높다고 답이 사실이라는 뜻은 아닙니다." />
-            <Metric title="근거 공통률" value={percent(analysis.evidenceOverlap, '계산 불가')}
-              formula={analysis.evidenceOverlap === null ? '비교할 근거가 없거나 인용 확인 실패' : `세 답변 공통 ${sets.common.length}개 ÷ 전체 ${sets.all.length}개 × 100`} />
-          </div>
-        </div>
-        <div className="flex justify-center"><PairDiagram verdicts={verdicts} /></div>
-      </div>
+      {/* 1. 판단: 크리스탈 */}
+      <VerdictCrystal analysis={analysis} />
 
       {/* 2. 근거 */}
-      <div className="panel p-7">
+      <div id="evidence" className="panel scroll-mt-24 p-7">
         <p className="eyebrow">근거 비교</p>
-        <h2 className="mt-2 text-[26px] font-bold tracking-[-0.01em]">어떤 답변이 어떤 근거를 말했나요</h2>
+        <h2 className="serif mt-2 text-[26px] font-bold tracking-[-0.01em]">어떤 답변이 어떤 근거를 말했나요</h2>
         <p className="mt-1 text-sm text-dim">‘언급’을 누르면 답변 원문의 해당 문장이 열립니다. ‘—’는 그 답변에 없었다는 뜻이며 오류나 은폐를 뜻하지 않습니다.</p>
         {analysis.evidence.length === 0
           ? <p className="mt-5 text-sub">인용으로 확인된 근거가 없습니다. 위 답변 원문을 직접 대조해 주세요.</p>
@@ -151,7 +70,7 @@ export function AnalysisDashboard({ result }: { result: MirrorResult }) {
                       <Fragment key={e.id}>
                         <tr className="border-b border-line">
                           <th scope="row" className="py-4 pr-4 font-semibold">
-                            <span className={`mr-3 inline-block rounded-md border px-2 py-0.5 text-xs font-semibold ${e.side === 'pro' ? 'border-lime/50 text-lime' : e.side === 'con' ? 'border-warn/50 text-warn' : 'border-line-strong text-sub'}`}>
+                            <span className={`mr-3 inline-block rounded-md border px-2 py-0.5 text-xs font-semibold ${e.side === 'pro' ? 'border-accent/50 text-accent' : e.side === 'con' ? 'border-warn/50 text-warn' : 'border-line-strong text-sub'}`}>
                               {SIDE[e.side]}
                             </span>
                             {e.label}
@@ -213,14 +132,14 @@ export function AnalysisDashboard({ result }: { result: MirrorResult }) {
       <div className="panel grid gap-6 p-7 lg:grid-cols-2">
         <div>
           <p className="eyebrow">다시 묻기</p>
-          <h2 className="mt-2 text-[26px] font-bold tracking-[-0.01em]">결정 전 무엇을 확인하시겠어요?</h2>
+          <h2 className="serif mt-2 text-[26px] font-bold tracking-[-0.01em]">결정 전 무엇을 확인하시겠어요?</h2>
           <ul className="mt-4 flex flex-col gap-2">
             {analysis.nextChecks.map(check => {
               const on = chosen.includes(check)
               return (
                 <li key={check}>
-                  <label className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors duration-150 ${on ? 'border-lime/60 bg-lime/10' : 'border-line hover:border-line-strong'}`}>
-                    <input type="checkbox" checked={on} className="size-5 accent-[#B8F36B]"
+                  <label className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors duration-150 ${on ? 'border-accent/60 bg-accent/10' : 'border-line hover:border-line-strong'}`}>
+                    <input type="checkbox" checked={on} className="size-5 accent-[#22304A]"
                       onChange={() => setChosen(on ? chosen.filter(c => c !== check) : [...chosen, check])} />
                     <span>{check}</span>
                   </label>
@@ -233,7 +152,7 @@ export function AnalysisDashboard({ result }: { result: MirrorResult }) {
         <div className="flex flex-col gap-3">
           <label htmlFor="neutral-question" className="eyebrow">입장을 뺀 질문</label>
           <textarea id="neutral-question" ref={box} readOnly value={composed} rows={16}
-            className="w-full flex-1 resize-none rounded-xl border border-line bg-bg/50 p-4 font-mono text-sm leading-relaxed text-sub outline-none focus:border-lime/60" />
+            className="w-full flex-1 resize-none rounded-xl border border-line bg-well p-4 text-[15px] leading-relaxed text-sub outline-none focus:border-accent/60" />
           <div className="flex items-center gap-4">
             <button type="button" className="btn btn-primary" onClick={() => void copy()}>
               {copied === 'done' ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}

@@ -34,7 +34,7 @@ function StanceTicker() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] sm:text-[17px]" aria-hidden="true">
       <span className="eyebrow">바꾸는 한 문장</span>
-      <span className="relative inline-flex h-9 items-center overflow-hidden rounded-full border border-line-strong bg-card/70 px-3 sm:px-4">
+      <span className="relative inline-flex h-9 items-center overflow-hidden rounded-full border border-line-strong bg-card px-3 sm:px-4">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={direction}
@@ -64,7 +64,7 @@ export function QuestionInput({ value, busy, error, onChange, onSubmit, onLoad }
     const el = area.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 220)}px`
+    el.style.height = `${Math.min(el.scrollHeight, 264)}px`
   }, [value])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -97,21 +97,20 @@ export function QuestionInput({ value, busy, error, onChange, onSubmit, onLoad }
     <section className="mx-auto flex w-full max-w-[920px] flex-col gap-7 pt-[2vh]">
       <div className="flex flex-col gap-5">
         <p className="eyebrow">같은 상황 · 같은 기준 · 다른 입장</p>
-        <h1 data-text={title}
-          className="reflect whitespace-pre-line text-[38px] font-extrabold leading-[1.12] tracking-[-0.03em] sm:text-[44px] md:text-[60px]">
+        <h1 className="serif whitespace-pre-line text-[36px] font-bold leading-[1.25] tracking-[-0.02em] sm:text-[44px] md:text-[56px]">
           {title}
         </h1>
-        <div className="mt-10 md:mt-14"><StanceTicker /></div>
+        <div className="mt-2"><StanceTicker /></div>
       </div>
 
-      <div className={`panel transition-[border-color,box-shadow] duration-150 focus-within:border-lime/60 focus-within:shadow-[0_0_0_3px_rgb(184_243_107/0.14)] ${busy ? 'opacity-80' : ''}`}>
+      <div className={`panel transition-[border-color,box-shadow] duration-150 focus-within:border-accent/60 focus-within:shadow-[0_0_0_3px_rgb(34_48_74/0.12)] ${busy ? 'opacity-80' : ''}`}>
         <label htmlFor="question" className="sr-only">AI에게 상의하고 싶은 고민</label>
         <textarea
           id="question" ref={area} rows={3} value={value} disabled={busy}
           maxLength={MAX_INPUT + 200}
           onChange={e => onChange(e.target.value)} onKeyDown={onKeyDown}
           placeholder="상황과 내 생각을 평소처럼 적어 주세요. 예: 4학년이고 모은 돈은 500만 원이야. 지금 창업하는 게 맞겠지?"
-          className="block w-full resize-none bg-transparent px-6 pt-5 pb-2 text-[18px] leading-[1.65] text-ink outline-none placeholder:text-dim"
+          className="block w-full resize-none bg-transparent bg-[repeating-linear-gradient(to_bottom,transparent_0_43px,rgb(47_111_214/0.16)_43px_44px)] bg-local px-7 pt-[10px] pb-2 font-[family-name:var(--font-pen)] text-[30px] leading-[44px] text-[#1B2A4A] outline-none placeholder:text-dim/70"
         />
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-1 pb-4">
           <div className="flex flex-wrap items-center gap-2">

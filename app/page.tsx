@@ -14,14 +14,6 @@ import { exampleSplit } from '@/fixtures/example'
 import { downloadRecorded } from '@/lib/client/replay'
 import { useMirror } from '@/lib/client/useMirror'
 
-const BEAMS = [
-  { left: '8%', d: '17s', delay: '0s', o: 0.35 },
-  { left: '27%', d: '23s', delay: '-9s', o: 0.5 },
-  { left: '49%', d: '19s', delay: '-4s', o: 0.3 },
-  { left: '68%', d: '26s', delay: '-15s', o: 0.45 },
-  { left: '88%', d: '21s', delay: '-11s', o: 0.35 },
-]
-
 const typing = (target: EventTarget | null) => {
   const el = target as HTMLElement | null
   return Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable))
@@ -53,22 +45,15 @@ export default function Page() {
 
   return (
     <>
-      <div className="backdrop" aria-hidden="true">
-        {BEAMS.map(b => (
-          <span key={b.left} className="beam"
-            style={{ left: b.left, ['--d' as string]: b.d, ['--delay' as string]: b.delay, ['--o' as string]: b.o }} />
-        ))}
-      </div>
-
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b-[3px] border-double border-line-strong bg-bg/85">
         <div className="mx-auto flex h-16 max-w-[1264px] items-center justify-between gap-4 px-5 md:px-8">
           <button type="button" onClick={m.reset} className="flex items-center gap-3 text-left" aria-label="MIRROR TEST 처음으로">
             <span className="flex h-7 items-center gap-[3px]" aria-hidden="true">
               <span className="h-5 w-[5px] rounded-sm bg-ink" />
-              <span className="h-7 w-px bg-lime" />
-              <span className="h-5 w-[5px] rounded-sm bg-ink/35" />
+              <span className="h-7 w-px bg-ink/40" />
+              <span className="h-5 w-[5px] rounded-sm bg-ink/30" />
             </span>
-            <span className="hidden font-mono text-sm font-bold tracking-[0.18em] sm:inline">MIRROR TEST</span>
+            <span className="serif hidden text-[17px] font-bold tracking-[0.08em] sm:inline">MIRROR TEST</span>
           </button>
           <div className="flex items-center gap-3">
             <ModeBadge mode={state.mode} createdAt={state.createdAt} />

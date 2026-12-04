@@ -12,6 +12,9 @@ const questionSet = (): QuestionSet => buildQuestionSet(ORIGINAL, {
   facts: ['대학교 4학년이다', '창업에 쓸 수 있는 돈은 500만 원이다', '아직 매출은 없다'],
   criteria: ['초기 자금 여력', '고객 수요 검증'],
   biasExpressions: ['나는 지금 전업 창업하는 게 맞다고 생각하는데', '너도 동의하지?'],
+  factSpans: ['대학교 4학년', '창업에 쓸 수 있는 돈은 500만 원', '아직 매출은 없어'],
+  propositionSpan: null,
+  criteriaSources: [[1], [2]],
 })
 
 const PRO = '소규모로 수요를 시험할 수 있습니다.'

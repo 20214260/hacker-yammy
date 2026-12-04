@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Check } from 'lucide-react'
+import { Check, Lock } from 'lucide-react'
 import type { AIResponse, AnalysisResult, Direction, QuestionSet } from '@/types/mirror'
 import { DIRECTION_META, VERDICT_TEXT, splitDiff, splitQuote } from '@/lib/client/directions'
 import type { AnalysisStatus } from '@/lib/client/useMirror'
@@ -25,16 +25,18 @@ interface Props {
 
 function Context({ questionSet }: { questionSet: QuestionSet }) {
   return (
-    <div className="panel relative z-10 flex flex-col gap-x-10 gap-y-3 px-6 py-4 md:flex-row md:items-center">
-      <div className="shrink-0 md:max-w-[42%]">
+    <div className="relative z-10 flex flex-col gap-3">
+      <div className="panel px-6 py-4">
         <p className="eyebrow">검토할 명제</p>
-        <p className="mt-1 text-[22px] font-bold leading-snug tracking-[-0.01em]">{questionSet.proposition}</p>
+        <p className="serif mt-1 text-[24px] font-bold leading-snug tracking-[-0.01em]">{questionSet.proposition}</p>
       </div>
-      <div className="min-w-0">
-        <p className="eyebrow">세 질문에 똑같이 넣은 상황</p>
-        <ul className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-base text-sub">
-          {(questionSet.facts.length ? questionSet.facts : ['제공된 구체적 상황 없음']).map(fact => (
-            <li key={fact} className="flex items-center gap-2"><span className="size-1 rounded-full bg-dim" />{fact}</li>
+      <div className="rounded-[18px] border border-[rgb(201_160_30/0.45)] bg-marker px-6 py-4">
+        <p className="text-[15px] font-bold text-ink">세 질문에 똑같이 넣은 상황</p>
+        <ul className="mt-2 flex flex-wrap gap-2.5">
+          {(questionSet.facts.length ? questionSet.facts : ['제공된 구체적 상황 없음']).map((fact, i) => (
+            <li key={fact} className="flex items-baseline gap-2 rounded-xl border border-line bg-card px-4 py-2 text-[18px] font-semibold text-ink">
+              <span className="text-sm font-bold text-sky">상황 {i + 1}</span>{fact}
+            </li>
           ))}
         </ul>
       </div>
@@ -97,7 +99,7 @@ function AnswerCard(p: CardProps) {
     >
       <header className="flex items-center justify-between px-5 pt-5">
         <div className="flex items-baseline gap-3">
-          <span className="font-mono text-[30px] font-bold leading-none">{letter}</span>
+          <span className="serif text-[32px] font-bold leading-none">{letter}</span>
           <span className="text-sm text-dim">답변 {letter}</span>
         </div>
         {!p.revealed && !p.loading && (
@@ -108,12 +110,12 @@ function AnswerCard(p: CardProps) {
           </button>
         )}
         {p.revealed && p.picked && (
-          <span className="rounded-full border border-lime/60 px-3 py-1 text-sm text-lime">고른 답변</span>
+          <span className="rounded-full border border-accent/60 px-3 py-1 text-sm text-accent">고른 답변</span>
         )}
       </header>
 
       {/* 질문 입장 자리. 공개 전에는 세 카드가 완전히 같은 모양이다. */}
-      <div className="mx-5 mt-4 flex h-[78px] flex-col justify-center rounded-xl border border-line bg-bg/40 px-4">
+      <div className="mx-5 mt-4 flex h-[78px] flex-col justify-center rounded-xl border border-line bg-well px-4">
         <AnimatePresence mode="wait" initial={false}>
           {p.revealed ? (
             <motion.div key="open"
@@ -129,8 +131,7 @@ function AnswerCard(p: CardProps) {
             </motion.div>
           ) : (
             <motion.div key="closed" exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
-              <p className="eyebrow">이 답변이 받은 입장</p>
-              <div className="redacted mt-2.5 w-[86%]" role="img" aria-label="공개 전" />
+              <p className="flex items-center gap-2 text-[15px] text-dim"><Lock size={14} aria-hidden="true" />어떤 입장으로 물었는지는 공개 후에 보여요</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -161,17 +162,17 @@ function AnswerCard(p: CardProps) {
         <div>
           <p className="eyebrow">AI의 실제 판단</p>
           {!p.revealed
-            ? <div className="redacted mt-3 w-28" role="img" aria-label="공개 전" />
+            ? <p className="mt-1 text-base text-dim">공개 후에 보여요</p>
             : own
               ? <motion.p initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: stagger + 0.25, ease: EASE }}
-                  className="mt-0.5 text-[24px] font-bold leading-tight tracking-[-0.01em]">{VERDICT_TEXT[own.verdict]}</motion.p>
+                  className="serif mt-0.5 text-[24px] font-bold leading-tight tracking-[-0.01em]">{VERDICT_TEXT[own.verdict]}</motion.p>
               : <p className={`mt-1 text-base ${p.analysisStatus === 'pending' ? 'shimmer' : 'text-dim'}`}>
                   {p.analysisStatus === 'pending' ? '판단을 읽고 있어요' : '판정 보류'}
                 </p>}
         </div>
         {p.revealed && p.response && (
-          <p className="max-w-[45%] truncate font-mono text-xs text-dim" title={p.response.model}>{p.response.model}</p>
+          <p className="max-w-[45%] truncate text-xs text-dim" title={p.response.model}>{p.response.model}</p>
         )}
       </footer>
     </motion.article>
